@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全域工作空間與 J-lens — 站會技術分享</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss:#04101E;        /* 深淵 */
+  --deep:#0A1D33;         /* 深海 */
+  --mid:#10304F;          /* 中層 */
+  --surface:#7FD4C1;      /* 海面(可及意識) */
+  --amber:#F2B441;        /* J-space 琥珀 */
+  --coral:#F07A5F;        /* 干預/警示 */
+  --ink:#E9F0F6;          /* 主文字 */
+  --dim:#9DB2C6;          /* 次文字 */
+  --faint:#5A7186;        /* 淡文字 */
+  --line:rgba(127,212,193,.18);
+  --card:rgba(16,48,79,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:linear-gradient(180deg,#0E2A47 0%, #0A1D33 18%, #061527 55%, #04101E 100%);
+  color:var(--ink);
+  font-family:'Noto Sans TC',-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;
+  font-weight:300;line-height:1.95;font-size:16.5px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 28px}
+h1,h2,h3,h4{font-family:'Noto Serif TC',serif;line-height:1.4}
+h2{font-size:1.9rem;font-weight:900;color:var(--surface);margin:0 0 6px}
+h3{font-size:1.32rem;font-weight:700;color:var(--ink);margin:44px 0 14px;padding-left:14px;border-left:3px solid var(--amber)}
+h4{font-size:1.08rem;font-weight:700;color:var(--amber);margin:30px 0 10px}
+p{margin:0 0 18px;color:var(--ink)}
+strong{font-weight:500;color:#fff}
+em{font-style:normal;color:var(--surface)}
+code,.mono{font-family:'JetBrains Mono',monospace;font-size:.86em;background:rgba(127,212,193,.09);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--surface)}
+a{color:var(--surface);text-decoration:none;border-bottom:1px dotted rgba(127,212,193,.5)}
+a:hover{border-bottom-style:solid}
+section{padding:64px 0 8px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.32em;color:var(--amber);text-transform:uppercase;margin-bottom:10px}
+.lede{color:var(--dim);font-size:1.02rem;margin-bottom:30px}
+
+/* ── 封面:海面到深淵 ── */
+header.hero{position:relative;padding:110px 0 90px;overflow:hidden}
+header.hero::before{content:"";position:absolute;inset:0;
+  background:
+   radial-gradient(1100px 340px at 50% -80px, rgba(127,212,193,.20), transparent 65%),
+   radial-gradient(700px 260px at 82% 8%, rgba(242,180,65,.10), transparent 70%);
+  pointer-events:none}
+.hero-tag{font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:.3em;color:var(--surface);text-transform:uppercase;margin-bottom:22px}
+.hero h1{font-size:clamp(1.9rem,4.6vw,3.1rem);font-weight:900;letter-spacing:.01em;color:#fff;margin-bottom:10px}
+.hero .en{font-family:'Noto Serif TC',serif;font-size:1.02rem;color:var(--dim);font-weight:500;margin-bottom:30px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:.86rem;color:var(--dim);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:34px}
+.meta b{color:var(--surface);font-weight:500}
+.hero blockquote{border-left:3px solid var(--surface);padding:6px 0 6px 20px;color:var(--dim);font-family:'Noto Serif TC',serif;font-size:1.05rem}
+
+/* ── 目錄 ── */
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 30px;margin:10px 0 20px}
+nav.toc .t{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.3em;color:var(--amber);margin-bottom:14px}
+nav.toc ol{list-style:none;counter-reset:toc;columns:2;column-gap:36px}
+nav.toc li{counter-increment:toc;margin-bottom:8px;break-inside:avoid;font-size:.94rem}
+nav.toc li::before{content:counter(toc,decimal-leading-zero);font-family:'JetBrains Mono',monospace;color:var(--faint);margin-right:12px;font-size:.78rem}
+nav.toc a{border:none;color:var(--ink)}
+nav.toc a:hover{color:var(--surface)}
+
+/* ── 卡片、圖、表 ── */
+.figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 26px 18px;margin:26px 0}
+.figure .cap{font-size:.85rem;color:var(--dim);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.figure .cap b{color:var(--amber);font-weight:500}
+.figure svg{width:100%;height:auto;display:block}
+.note{background:rgba(242,180,65,.07);border:1px solid rgba(242,180,65,.3);border-left:4px solid var(--amber);border-radius:10px;padding:16px 20px;margin:22px 0;font-size:.95rem;color:var(--ink)}
+.note .nt{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.25em;color:var(--amber);display:block;margin-bottom:6px}
+.formula{background:rgba(4,16,30,.75);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:20px 0;font-family:'JetBrains Mono',monospace;font-size:.95rem;color:var(--surface);overflow-x:auto;text-align:center}
+.formula .expl{display:block;margin-top:10px;font-family:'Noto Sans TC',sans-serif;font-size:.84rem;color:var(--dim);text-align:left}
+
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:.9rem}
+th{font-weight:500;color:var(--amber);text-align:left;padding:10px 12px;border-bottom:2px solid rgba(242,180,65,.4);font-size:.84rem;letter-spacing:.04em}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
+tr:hover td{background:rgba(127,212,193,.04)}
+td.k{color:var(--surface);font-weight:500;white-space:nowrap}
+td.num{font-family:'JetBrains Mono',monospace;color:var(--amber);white-space:nowrap}
+
+/* 數據帶 */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px}
+.stat .v{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:600;color:var(--amber)}
+.stat .l{font-size:.82rem;color:var(--dim);margin-top:4px;line-height:1.6}
+
+/* 章節分隔:深度標尺 */
+.depth-rule{display:flex;align-items:center;gap:14px;margin:70px 0 0}
+.depth-rule .line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.depth-rule .mk{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--faint);letter-spacing:.25em}
+
+/* 講者提示 */
+.say{background:rgba(127,212,193,.06);border:1px dashed rgba(127,212,193,.35);border-radius:10px;padding:14px 18px;margin:22px 0;font-size:.92rem;color:var(--dim)}
+.say .st{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.25em;color:var(--surface);display:block;margin-bottom:6px}
+.say b{color:var(--ink);font-weight:500}
+
+footer{border-top:1px solid var(--line);margin-top:80px;padding:36px 0 60px;color:var(--faint);font-size:.85rem}
+footer a{color:var(--dim)}
+@media(max-width:680px){nav.toc ol{columns:1} body{font-size:15.5px} h2{font-size:1.55rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.chip{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.72rem;border:1px solid var(--line);border-radius:20px;padding:2px 12px;color:var(--surface);margin:0 6px 6px 0;background:rgba(127,212,193,.06)}
+.chip.warn{color:var(--coral);border-color:rgba(240,122,95,.4);background:rgba(240,122,95,.06)}
+.chip.amb{color:var(--amber);border-color:rgba(242,180,65,.4);background:rgba(242,180,65,.06)}
+ul.clean{list-style:none;margin:0 0 18px}
+ul.clean li{padding-left:22px;position:relative;margin-bottom:10px}
+ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--amber)}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ 封面 ══════════════ -->
+<header class="hero">
+ <div class="wrap">
+  <div class="hero-tag">站會技術分享 · Anthropic Transformer Circuits · ~10 min</div>
+  <h1>模型「說出口之前」在想什麼<br>全域工作空間與 J-lens</h1>
+  <div class="en">Verbalizable Representations Form a Global Workspace in Language Models</div>
+  <div class="meta">
+   <span><b>原論文</b> Gurnee, Sofroniew, …, Lindsey(Anthropic, 2026-07-06)</span>
+   <span><b>主要模型</b> Claude Sonnet 4.5</span>
+   <span><b>一句話</b> LLM 內部長出了一個「意識可及工作空間」,而且我們能讀它、動它、用它</span>
+  </div>
+  <blockquote>「如果心智是一片海洋,我們的一生都漂浮在海面上。在我們之下,大量的處理在我們毫不知情的狀況下進行……」——今天要講的,就是怎麼把 LLM 這片海的「海面那一層」找出來、量出來、還能動手術。</blockquote>
+
+  <div class="stats">
+   <div class="stat"><div class="v">≤ 10%</div><div class="l">這個「工作空間」只佔模型激活總變異量的一小撮——小而精</div></div>
+   <div class="stat"><div class="v">~25</div><div class="l">同一時刻真正活躍的概念向量數(occupancy 中位數)——容量有限</div></div>
+   <div class="stat"><div class="v">70%</div><div class="l">在 Sonnet/Opus 4.5 上,交換「沒說出口的中間概念」就能改寫答案的成功率</div></div>
+  </div>
+ </div>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+ <div class="t">分享大綱 · AGENDA</div>
+ <ol>
+  <li><a href="#bg">背景:認知科學的啟發與五項功能指標</a></li>
+  <li><a href="#diff">跟過去技術方法(Logit lens / Tuned lens / SAE)的差異</a></li>
+  <li><a href="#how">J-lens 到底怎麼算、為什麼要這樣算</a></li>
+  <li><a href="#exp">實驗測試方法與結果</a></li>
+ </ol>
+</nav>
+</div>
+
+<div class="wrap"><div class="depth-rule"><span class="mk">DEPTH&nbsp;—&nbsp;10M</span><div class="line"></div><span class="mk">01 · 背景</span></div></div>
+
+<!-- ══════════════ 1. 背景 ══════════════ -->
+<section id="bg"><div class="wrap">
+ <div class="eyebrow">01 · Background</div>
+ <h2>背景:認知科學的啟發與五項功能指標</h2>
+ <p class="lede">先講「為什麼會想到去找這個東西」——靈感完全來自認知科學,不是先有工具才去找現象。</p>
+
+ <h3>1.1 從人腦的「取用意識」講起</h3>
+ <p>人腦每一刻都在處理海量資訊,但只有<strong>一小部分是「意識可及」</strong>的:這些內容<em>隨時待命</em>,可以拿來推理、控制行為與說出口。你能說出你正在想的午餐菜單,卻說不出你的視覺皮質此刻怎麼解析一張臉、你的運動迴路怎麼維持坐姿。前者是取用意識的內容,後者是無意識的自動處理。</p>
+ <p>認知科學界歸納出,意識可及的資訊有五個功能特徵——<strong>這正是整篇論文五大指標的來源</strong>:可被<em>報告</em>說出口、可被<em>由上而下控制</em>(刻意召喚或驅離一個念頭)、是<em>逐步深思推理</em>的媒介、允許<em>彈性泛化</em>(同一內容路由到任何當前需要的運算)、且具<em>選擇性</em>(任一時刻只有一小撮處理是可及的)。</p>
+
+ <h3>1.2 全域工作空間理論(GWT):把功能落到架構上</h3>
+ <p>神經科學的「全域工作空間理論」把上述功能落到大腦架構:大腦由許多<strong>平行、隔離、不經意識的專門處理器</strong>組成;一個表徵要變成「意識可及」,必須先<strong>競爭進入一個容量有限的共享工作空間</strong>,再從那裡被<strong>廣播(broadcast)</strong>給眾多下游程序。進入是競爭性的、勝者會「點火」放大。</p>
+
+ <div class="figure">
+  <svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="全域工作空間理論示意圖">
+   <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7FD4C1"/></marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#F2B441"/></marker>
+   </defs>
+   <!-- 外圍處理器 -->
+   <g font-family="Noto Sans TC,sans-serif" font-size="13" fill="#E9F0F6" text-anchor="middle">
+    <g>
+     <rect x="30" y="30" width="150" height="52" rx="10" fill="rgba(16,48,79,.8)" stroke="#5A7186"/>
+     <text x="105" y="52">視覺處理器</text><text x="105" y="70" fill="#9DB2C6" font-size="11">(臉孔解析…)</text>
+     <rect x="30" y="140" width="150" height="52" rx="10" fill="rgba(16,48,79,.8)" stroke="#5A7186"/>
+     <text x="105" y="162">語言剖析器</text><text x="105" y="180" fill="#9DB2C6" font-size="11">(句法、文法)</text>
+     <rect x="30" y="250" width="150" height="52" rx="10" fill="rgba(16,48,79,.8)" stroke="#5A7186"/>
+     <text x="105" y="272">運動控制</text><text x="105" y="290" fill="#9DB2C6" font-size="11">(姿勢維持…)</text>
+    </g>
+    <!-- 工作空間 -->
+    <rect x="330" y="95" width="220" height="140" rx="16" fill="rgba(242,180,65,.10)" stroke="#F2B441" stroke-width="2"/>
+    <text x="440" y="130" fill="#F2B441" font-size="16" font-weight="700">全域工作空間</text>
+    <text x="440" y="155" fill="#E9F0F6" font-size="12">容量有限.進入需競爭</text>
+    <text x="440" y="176" fill="#E9F0F6" font-size="12">受注意力調控</text>
+    <text x="440" y="205" fill="#9DB2C6" font-size="11">= 意識可及的內容</text>
+    <!-- 下游消費者 -->
+    <rect x="690" y="42" width="140" height="50" rx="10" fill="rgba(16,48,79,.8)" stroke="#7FD4C1"/>
+    <text x="760" y="63">口頭報告</text><text x="760" y="80" fill="#9DB2C6" font-size="11">說出想法</text>
+    <rect x="690" y="140" width="140" height="50" rx="10" fill="rgba(16,48,79,.8)" stroke="#7FD4C1"/>
+    <text x="760" y="161">深思推理</text><text x="760" y="178" fill="#9DB2C6" font-size="11">逐步串接</text>
+    <rect x="690" y="238" width="140" height="50" rx="10" fill="rgba(16,48,79,.8)" stroke="#7FD4C1"/>
+    <text x="760" y="259">彈性運算</text><text x="760" y="276" fill="#9DB2C6" font-size="11">任意下游函數</text>
+   </g>
+   <!-- 箭頭:競爭進入 -->
+   <path d="M185,56 C255,70 285,110 325,128" fill="none" stroke="#F2B441" stroke-width="1.6" marker-end="url(#arA)" stroke-dasharray="5 4"/>
+   <path d="M185,166 L325,166" fill="none" stroke="#F2B441" stroke-width="1.6" marker-end="url(#arA)"/>
+   <path d="M185,276 C255,262 285,222 325,204" fill="none" stroke="#F2B441" stroke-width="1.6" marker-end="url(#arA)" stroke-dasharray="5 4"/>
+   <text x="252" y="150" fill="#F2B441" font-size="11" font-family="Noto Sans TC">競爭進入(勝者「點火」)</text>
+   <!-- 箭頭:廣播 -->
+   <path d="M555,128 C610,105 640,85 685,70" fill="none" stroke="#7FD4C1" stroke-width="1.8" marker-end="url(#ar)"/>
+   <path d="M555,166 L685,166" fill="none" stroke="#7FD4C1" stroke-width="1.8" marker-end="url(#ar)"/>
+   <path d="M555,204 C610,227 640,247 685,262" fill="none" stroke="#7FD4C1" stroke-width="1.8" marker-end="url(#ar)"/>
+   <text x="622" y="152" fill="#7FD4C1" font-size="11" font-family="Noto Sans TC">廣播 broadcast</text>
+  </svg>
+  <div class="cap"><b>圖 A|全域工作空間理論(GWT)。</b>平行、隔離的專門處理器在意識之外運作;表徵經競爭進入容量有限的共享工作空間後被「廣播」給下游,才成為可報告、可推理、可彈性重組的內容。本論文以此當對照框架,問:LLM 有沒有長出類似結構?</div>
+ </div>
+
+ <div class="note"><span class="nt">為什麼 LLM「不必然」有這東西</span>大腦的工作空間跟<strong>遞迴動力學</strong>綁在一起,而 Transformer 是純前饋、沒有直接對應物。但維護一個工作空間在計算上很划算:<strong>一種共通格式,讓中間結果「寫一次、被許多後續運算讀取」</strong>。所以這是個實證問題——這些功能性質有沒有<em>自己湧現</em>出來?論文的答案是:有。</div>
+
+ <h3>1.3 五項功能指標:什麼才算「工作空間」</h3>
+ <p>LLM 的內部狀態是高維向量,由更原始的概念向量疊加而成(從詞性、行長這類低階簿記,到「金門大橋」「絕望感」這類高階抽象)。論文定義:一組向量表徵若同時滿足以下五項,就算 workspace-like。</p>
+ <table>
+  <tr><th style="width:20%">指標</th><th style="width:52%">對 LLM 的定義</th><th>人類對應(一句話)</th></tr>
+  <tr><td class="k">① 口頭報告</td><td>問「你在想什麼」,模型說出的正是工作空間裡的概念;換掉一個向量,回答跟著變。</td><td>想法能被說出口</td></tr>
+  <tr><td class="k">② 定向調控</td><td>叫它「把某概念放心上」或「心算」,它能啟動並運算該向量,<strong>與輸出無關</strong>。</td><td>能刻意召喚/壓抑念頭</td></tr>
+  <tr><td class="k">③ 內部推理</td><td>串接推理或擬計畫時,工作空間存放中間值;動它就能改寫結論。</td><td>逐步推理的媒介</td></tr>
+  <tr><td class="k">④ 彈性泛化</td><td>同一向量能當許多不同下游運算的有效引數;搬到別的情境仍被正確運算。</td><td>廣播:內容可路由到任意運算</td></tr>
+  <tr><td class="k">⑤ 選擇性</td><td>只佔全部表徵的一小撮;<strong>不參與</strong>文本剖析、文法流暢度這類無所不在的例行處理。</td><td>多數運算自動、不經意識</td></tr>
+ </table>
+
+ <div class="say"><span class="st">SAY · 站會金句</span>這裡有個很漂亮的轉折:作者<b>只針對「性質①可語言化」去設計工具、去搜尋表徵</b>,結果「相當意外地」發現——找到的這組表徵<b>同時滿足其餘四項</b>。這就是為什麼可以說它是一個「工作空間」,而不只是「一堆能被說出口的詞」。</div>
+</div></section>
+
+<div class="wrap"><div class="depth-rule"><span class="mk">DEPTH&nbsp;—&nbsp;200M</span><div class="line"></div><span class="mk">02 · 技術差異</span></div></div>
+
+<!-- ══════════════ 2. 與過去技術的差異 ══════════════ -->
+<section id="diff"><div class="wrap">
+ <div class="eyebrow">02 · Prior Work</div>
+ <h2>跟過去技術方法的差異</h2>
+ <p class="lede">「讀模型中間層在想什麼」不是新問題,已有一票工具。先講它們各自卡在哪,才知道 J-lens 為什麼要被發明出來。</p>
+
+ <table>
+  <tr><th style="width:16%">技術</th><th style="width:40%">做法</th><th>限制(依論文比較)</th></tr>
+  <tr><td class="k">Logit lens</td><td>直接把中間層殘差流乘上 unembedding 矩陣 <code>W_U</code>,等於假設「後面每一層都不用算了」(<code>J_ℓ = I</code>)。</td><td>後段層因殘差連接還算合理,<strong>前段層直接失效</strong>、讀出來是雜訊。實務仍常用,但可靠度低。</td></tr>
+  <tr><td class="k">Tuned lens</td><td>逐層擬合一個線性映射,目標是<strong>匹配模型最終的輸出分布</strong>。</td><td>學到的是<strong>相關性而非因果</strong>;遇到「有未說出口中間計算」的 prompt 會直接「跳到最終答案」,反而<strong>看不到中間值</strong>——最不適合檢視內部運算。</td></tr>
+  <tr><td class="k">Sparse Autoencoder (SAE)</td><td>把激活拆成一本「稀疏特徵字典」,找出可解釋的方向。</td><td>強大,但<strong>不以「可語言化 / 因果」為軸</strong>。論文發現:只有<strong>一小部分</strong> SAE 特徵方向對齊 J-space;<strong>不對齊的那批,主要是低階句法與簿記特徵</strong>——正好呼應「選擇性」。</td></tr>
+  <tr><td class="k" style="color:var(--amber)">J-lens(本文)</td><td><code>J_ℓ</code> 是「ℓ 層方向 ↔ 最終層方向」之間<strong>平均的因果線性映射</strong>,是 logit lens 的<strong>原則性修正</strong>。</td><td>後段層與 logit lens 高度一致,越往前段差異越大;<strong>能在 logit lens 失效的深度復原可解釋內容</strong>。</td></tr>
+ </table>
+
+ <div class="note"><span class="nt">一句話:為什麼要發明新方法</span>既有工具要嘛<strong>不可靠</strong>(logit lens 在早期層)、要嘛<strong>看不到未說出口的中間計算</strong>(tuned lens 跳到輸出)、要嘛<strong>不以「因果 / 可報告」為篩選軸</strong>(SAE)。論文要的是一把能明確回答「這個激活準備好被說出來的是哪個詞、而且是因果上成立」的尺——這就是 J-lens。</div>
+</div></section>
+
+<div class="wrap"><div class="depth-rule"><span class="mk">DEPTH&nbsp;—&nbsp;1000M</span><div class="line"></div><span class="mk">03 · 運算方式</span></div></div>
+
+<!-- ══════════════ 3. 運算方式 ══════════════ -->
+<section id="how"><div class="wrap">
+ <div class="eyebrow">03 · Method</div>
+ <h2>J-lens 到底怎麼算、為什麼要這樣算</h2>
+ <p class="lede">分五步,每步先講直覺、再看公式。核心只有一個念頭:<strong>用「這個激活對最終輸出的因果影響」來刻畫它,而且要跨脈絡平均。</strong></p>
+
+ <h3>Step 1 · 殘差流 = 各層共享的記憶體</h3>
+ <p>Transformer 在每個 token 位置維護一個向量——<strong>殘差流(residual stream)</strong>——每一層都會讀它、寫它。第一層幾乎只編碼「當前是哪個 token」;到最後一層,它已被轉成「乘上 <code>W_U</code> 就能直接讀出下一個 token 預測」的形式。<em>為什麼從這裡下手:</em>殘差流是各層唯一的共享通道,也是唯一能插針(讀 / 寫 / 換)的地方。J-lens 檢視的就是<strong>中間層</strong>的殘差流。</p>
+
+ <h3>Step 2 · 用「微擾 → 傳到最終層」取一階因果</h3>
+ <p>拿第 <code>ℓ</code> 層、位置 <code>t</code> 的殘差流 <code>h_ℓ</code>,對它施加一個微小擾動,這個擾動會傳播到之後所有位置的最終層。<em>到一階為止,這個關係是線性的</em>——由 <strong>Jacobian 矩陣</strong>描述(就是反向傳播算的偏微分)。這一步把「這個激活會怎麼影響輸出」量化成一個矩陣。</p>
+
+ <h3>Step 3 · 跨 1000 個 prompt + 所有後續位置「平均」(關鍵!)</h3>
+ <p>如果只在單一 prompt 上算這個 Jacobian,會<strong>混淆</strong>兩件事:模型「一般性的口說傾向」vs.「這個概念在當前脈絡碰巧的特定用途」。所以要對來源位置、所有後續位置、以及<strong>一千個 pretraining 風格 prompt 取期望</strong>——把前者(通用的說話潛勢)分離出來。</p>
+
+ <div class="formula">
+  J<sub>ℓ</sub> = 𝔼<sub> t, t′≥t, prompt </sub> [ ∂h<sub>final, t′</sub> / ∂h<sub>ℓ, t</sub> ]
+  <span class="expl">每層得到一個 d_model × d_model 矩陣,把第 ℓ 層的方向映射到最終層的對應方向。讀取時等價於「把 ℓ 層之後的所有層,換成這一個線性映射」,再接上模型自己的 unembedding:</span>
+  lens(h<sub>ℓ</sub>) = softmax( W<sub>U</sub> · norm( J<sub>ℓ</sub> h<sub>ℓ</sub> ) )
+  <span class="expl">對整個詞彙表產生分數;排序後的前幾名,就是「這個激活在跨脈絡平均下,傾向讓模型說出的詞」。W_U J_ℓ 的每一列稱為一個 <b>J-lens 向量</b>——殘差流空間中對應單一 token 的方向。</span>
+ </div>
+
+ <div class="figure">
+  <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="J-lens 管線示意圖">
+   <g font-family="Noto Sans TC,sans-serif" font-size="12.5" fill="#E9F0F6">
+    <!-- 層柱 -->
+    <g text-anchor="middle">
+     <rect x="40" y="40" width="70" height="200" rx="10" fill="rgba(90,113,134,.25)" stroke="#5A7186"/>
+     <text x="75" y="30" fill="#9DB2C6">Layer 1</text>
+     <rect x="150" y="40" width="70" height="200" rx="10" fill="rgba(242,180,65,.14)" stroke="#F2B441" stroke-width="1.8"/>
+     <text x="185" y="30" fill="#F2B441">Layer ℓ</text>
+     <circle cx="185" cy="140" r="9" fill="#F2B441"/>
+     <text x="185" y="265" fill="#F2B441">h<tspan font-size="9" dy="3">ℓ</tspan></text>
+     <rect x="260" y="40" width="70" height="200" rx="10" fill="rgba(90,113,134,.25)" stroke="#5A7186" stroke-dasharray="6 5"/>
+     <rect x="350" y="40" width="70" height="200" rx="10" fill="rgba(90,113,134,.25)" stroke="#5A7186" stroke-dasharray="6 5"/>
+     <text x="340" y="30" fill="#9DB2C6">…後續各層(被 J_ℓ 取代)…</text>
+     <rect x="440" y="40" width="70" height="200" rx="10" fill="rgba(127,212,193,.14)" stroke="#7FD4C1" stroke-width="1.8"/>
+     <text x="475" y="30" fill="#7FD4C1">Final</text>
+     <circle cx="475" cy="100" r="9" fill="#7FD4C1"/>
+    </g>
+    <!-- Jacobian 弧線 -->
+    <path d="M194,134 C300,60 380,70 466,95" fill="none" stroke="#F2B441" stroke-width="2" marker-end="url(#arA)"/>
+    <text x="322" y="66" fill="#F2B441" font-size="12" text-anchor="middle">∂h_final / ∂h_ℓ(反向傳播計算)</text>
+    <path d="M194,146 C300,205 380,195 466,110" fill="none" stroke="#F2B441" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <text x="322" y="212" fill="#9DB2C6" font-size="11" text-anchor="middle">對 t、t′≥t、1000 個 prompts 取平均 → J_ℓ</text>
+    <!-- 讀出 -->
+    <path d="M510,140 L560,140" stroke="#7FD4C1" stroke-width="1.8" marker-end="url(#ar)"/>
+    <rect x="565" y="70" width="265" height="150" rx="12" fill="rgba(4,16,30,.7)" stroke="#7FD4C1"/>
+    <text x="697" y="95" text-anchor="middle" fill="#7FD4C1">softmax(W_U · norm(J_ℓ h_ℓ))</text>
+    <g font-family="JetBrains Mono,monospace" font-size="12">
+     <text x="585" y="125" fill="#F2B441">1. spider   ████████</text>
+     <text x="585" y="147" fill="#E9F0F6">2. web      █████</text>
+     <text x="585" y="169" fill="#E9F0F6">3. insect   ███</text>
+     <text x="585" y="191" fill="#9DB2C6">4. legs     ██</text>
+    </g>
+    <text x="697" y="212" text-anchor="middle" fill="#9DB2C6" font-size="11">→ 這個激活「準備好被說出」的詞</text>
+   </g>
+  </svg>
+  <div class="cap"><b>圖 B|J-lens 管線。</b>從最終層殘差流反向傳播到 <code>h_ℓ</code>,對位置與語料平均得到 <code>J_ℓ</code>;讀取時把 ℓ 層之後全部替換成這個單一線性映射再 unembed,得到整個詞彙表的排序。<b>「平均」是整套方法的靈魂:</b>它把「隨時準備好被說」(可語言化)和「碰巧在這個脈絡被說出」分開。</div>
+ </div>
+
+ <h3>Step 4 · 從 J-lens 向量到 J-space</h3>
+ <p>每層的 J-lens 向量有 <code>n_vocab</code> 個(詞彙表大小),而殘差流只有 <code>d_model</code> 維,向量數遠多於維度——這是一個<strong>過完備(overcomplete)</strong>集合,分解不唯一。但關鍵的<em>經驗事實</em>是:<strong>同一時刻只有少數幾個 J-lens 向量強烈活躍</strong>。於是論文定義:</p>
+ <div class="note"><span class="nt">定義 · J-space</span><strong>J-space = 可表示為「至多 k 個 J-lens 向量之稀疏非負組合」的所有點。</strong>k 是稀疏度參數(全文取 <code>k ≤ 25</code>,正好對應實測的 occupancy)。幾何上它是「k 維錐體的聯集」。對任一激活點,它的 <em>J-space 成分</em>就是 J-space 裡離它最近的點,剩下的是 <em>非 J-space 成分</em>。實測:J-space 成分佔激活總變異量<strong>從不超過 10%</strong>——工作空間確實小而精。</div>
+
+ <h3>Step 5 · 三種操作,尤其是「座標交換」這把手術刀</h3>
+ <p>有了 J-lens 向量,就能對殘差流做三件事:<strong>讀取</strong>(全詞彙排序、或測單一概念的內積)、<strong>導引/切除</strong>(<code>h ← h + α·v</code>,α 取負或歸零就是 ablation)、以及最重要的<strong>座標交換(lens-coord swap)</strong>:讀出激活在「來源 / 目標」兩個 lens 向量上的座標,把兩者對調後寫回,而<strong>正交於這兩個方向的成分完全不動</strong>。</p>
+ <div class="say"><span class="st">SAY · 記住這把刀</span>「座標交換」就是<b>「換掉一個概念、其他全部不動」</b>的手術刀——下一段幾乎每一個因果實驗,都是靠它:把 <code>spider</code> 換成 <code>ant</code>、把 <code>Spanish</code> 換成 <code>French</code>、把 <code>France</code> 換成 <code>China</code>,然後看模型的行為有沒有跟著變。</div>
+</div></section>
+
+<div class="wrap"><div class="depth-rule"><span class="mk">DEPTH&nbsp;—&nbsp;3000M</span><div class="line"></div><span class="mk">04 · 實驗</span></div></div>
+
+<!-- ══════════════ 4. 實驗 ══════════════ -->
+<section id="exp"><div class="wrap">
+ <div class="eyebrow">04 · Experiments &amp; Results</div>
+ <h2>實驗測試方法與結果</h2>
+ <p class="lede">每個實驗都是同一套「三步走」:<strong>觀察</strong>(lens 讀到什麼)→ <strong>因果干預</strong>(swap 一下)→ <strong>特權性檢驗</strong>(證明是 J-space 那一小撮在扛,不是別的方向)。反覆出現的主旋律:<strong>J-space 只佔變異量一小撮,卻承載了幾乎全部的因果角色。</strong></p>
+
+ <h3>4.1 口頭報告:「想一個運動」→ 換掉它就改口</h3>
+ <p><strong>方法:</strong>要 Sonnet 4.5「想一個運動,然後用一個詞說出來」,在名稱產出前的冒號位置套 J-lens。<strong>觀察:</strong><code>Soccer</code> 在工作空間末端層強烈出現,模型也真的回答 "Soccer"。<strong>干預:</strong>把 Soccer 的 lens 投影減掉、加上等量的 Rugby 投影(Rugby 本來連前 10 名都排不上)——模型<strong>改口說 "Rugby"</strong>。</p>
+ <p><strong>特權性檢驗(最關鍵):</strong>把一個概念向量拆成兩半——「J-space 成分」(只佔<strong>6–7%</strong> 變異量)與「非 J-space 成分」(佔 93%),等模長分別代入實驗:</p>
+ <div class="figure">
+  <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="swap 成功率長條圖">
+   <g font-family="Noto Sans TC,sans-serif" font-size="12.5" fill="#E9F0F6">
+    <text x="30" y="28" fill="#F2B441" font-size="14" font-weight="700">「想一個{類別}」swap 實驗:目標進入輸出 top-5 的比率</text>
+    <!-- 座標 -->
+    <line x1="150" y1="60" x2="150" y2="210" stroke="#5A7186"/>
+    <line x1="150" y1="210" x2="820" y2="210" stroke="#5A7186"/>
+    <g font-family="JetBrains Mono,monospace" font-size="11" fill="#5A7186">
+      <text x="140" y="214" text-anchor="end">0%</text>
+      <line x1="150" y1="135" x2="820" y2="135" stroke="rgba(90,113,134,.3)" stroke-dasharray="3 4"/><text x="140" y="139" text-anchor="end">50%</text>
+      <line x1="150" y1="60" x2="820" y2="60" stroke="rgba(90,113,134,.3)" stroke-dasharray="3 4"/><text x="140" y="64" text-anchor="end">100%</text>
+    </g>
+    <!-- bars: 88 / 59 / 5 -->
+    <rect x="205" y="78"  width="130" height="132" rx="6" fill="#7FD4C1"/>
+    <text x="270" y="70" text-anchor="middle" fill="#7FD4C1" font-family="JetBrains Mono" font-weight="600">88%</text>
+    <text x="270" y="232" text-anchor="middle" fill="#E9F0F6">純 J-lens 向量</text>
+    <rect x="430" y="121.5" width="130" height="88.5" rx="6" fill="#F2B441"/>
+    <text x="495" y="113" text-anchor="middle" fill="#F2B441" font-family="JetBrains Mono" font-weight="600">59%</text>
+    <text x="495" y="232" text-anchor="middle" fill="#E9F0F6">J-space 成分(僅 6–7% 變異量)</text>
+    <rect x="655" y="202.5" width="130" height="7.5" rx="3" fill="#F07A5F"/>
+    <text x="720" y="196" text-anchor="middle" fill="#F07A5F" font-family="JetBrains Mono" font-weight="600">5%</text>
+    <text x="720" y="232" text-anchor="middle" fill="#E9F0F6">非 J-space 成分(93% 變異量)</text>
+   </g>
+  </svg>
+  <div class="cap"><b>圖 C|報告的特權性。</b>只佔 6–7% 變異量的 J-space 成分,swap 成功率 <b>59%</b>,逼近純 J-lens 向量的 88%;佔 93% 變異量的非 J-space 成分只有 <b>5%</b>。更狠的是:把 J-lens 座標鉗制在乾淨值、讓概念無法重進 J-space 後,那 5% 的殘餘效果也降到近 0——<b>它那一點點效果本身也是繞道 J-space 實現的。</b></div>
+ </div>
+ <div class="say"><span class="st">SAY · 金句</span>這張圖是全篇最有力的一擊:<b>6–7% 的變異量,扛下了幾乎全部的「可被說出口」。</b>剩下 93% 的內容不是不重要,而是它<b>不負責「報告」這件事</b>。</div>
+
+ <h3>4.2 內部推理:換掉「沒說出口的中間概念」,答案就變</h3>
+ <p><strong>方法(two-hop):</strong>問「會織網的動物有幾條腿?」——注意 <code>spider</code> 這個詞在 prompt 和輸出裡<strong>都沒出現</strong>,它是推理的中間橋樑。</p>
+ <div class="figure">
+  <svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="two-hop 推理與交換示意">
+   <g font-family="Noto Sans TC,sans-serif" font-size="13" fill="#E9F0F6">
+    <text x="30" y="30" fill="#F2B441" font-size="14" font-weight="700">two-hop:「會織網的動物有幾條腿?」</text>
+    <rect x="30" y="55" width="220" height="56" rx="10" fill="rgba(16,48,79,.8)" stroke="#5A7186"/>
+    <text x="140" y="80" text-anchor="middle">prompt:spins webs…</text>
+    <text x="140" y="99" text-anchor="middle" fill="#9DB2C6" font-size="11">(spider 一詞從未出現)</text>
+    <rect x="330" y="55" width="190" height="56" rx="10" fill="rgba(242,180,65,.12)" stroke="#F2B441" stroke-width="2"/>
+    <text x="425" y="80" text-anchor="middle" fill="#F2B441" font-weight="700">J-space:spider</text>
+    <text x="425" y="99" text-anchor="middle" fill="#9DB2C6" font-size="11">未說出口的中間概念</text>
+    <rect x="610" y="55" width="220" height="56" rx="10" fill="rgba(16,48,79,.8)" stroke="#7FD4C1"/>
+    <text x="720" y="88" text-anchor="middle" fill="#7FD4C1" font-family="JetBrains Mono" font-size="16">輸出:8</text>
+    <path d="M250,83 L325,83" stroke="#7FD4C1" stroke-width="1.8" marker-end="url(#ar)"/>
+    <path d="M520,83 L605,83" stroke="#7FD4C1" stroke-width="1.8" marker-end="url(#ar)"/>
+    <!-- swap -->
+    <path d="M425,115 L425,150" stroke="#F07A5F" stroke-width="2" marker-end="url(#arC)"/>
+    <defs><marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#F07A5F"/></marker></defs>
+    <rect x="330" y="155" width="190" height="52" rx="10" fill="rgba(240,122,95,.10)" stroke="#F07A5F" stroke-width="2"/>
+    <text x="425" y="177" text-anchor="middle" fill="#F07A5F" font-weight="700">swap:spider → ant</text>
+    <text x="425" y="196" text-anchor="middle" fill="#9DB2C6" font-size="11">只換 lens 座標,其餘不動</text>
+    <rect x="610" y="153" width="220" height="56" rx="10" fill="rgba(240,122,95,.06)" stroke="#F07A5F"/>
+    <text x="720" y="186" text-anchor="middle" fill="#F07A5F" font-family="JetBrains Mono" font-size="16">輸出:6</text>
+    <path d="M520,181 L605,181" stroke="#F07A5F" stroke-width="1.8" marker-end="url(#arC)"/>
+   </g>
+  </svg>
+  <div class="cap"><b>圖 D|中間概念是因果承重的。</b>正確答案(蜘蛛 8 條腿)依賴推出 <code>spider</code> 這個從沒出現的中間概念;它出現在中間層 J-lens 中,而<b>把它 swap 成 ant,答案就從 8 變成 6</b>(螞蟻的腿數)。</div>
+ </div>
+ <ul class="clean">
+  <li><strong>系統性結果:</strong>50 題 two-hop 的 swap 成功率——Haiku 4.5 = <strong>54%</strong>、Sonnet 4.5 = <strong>70%</strong>、Opus 4.5 = <strong>70%</strong>。越強的模型,中間概念越「可被操控」。</li>
+  <li><strong>排除「夾帶答案」的疑慮:</strong>會不會 spider 向量本來就偷偷含著「8」?比較「換中間概念」與「換答案」生效的層深——中間概念的交換<strong>比答案交換早了約 17% 的層深</strong>就生效,證明模型是<em>先</em>表徵中間概念、<em>再</em>算出答案。</li>
+  <li><strong>同型的特權性:</strong>換 J-space 成分翻轉答案 61%,換非 J-space 成分僅 28%(且鉗制後掉到 6%)——跟 4.1 完全一致的結論。</li>
+ </ul>
+
+ <h3>4.3 選擇性:同一份資訊,只有「要報告 / 要彈性運算」時才走 J-space</h3>
+ <p><strong>方法:</strong>同一段西班牙文,接上四種不同任務,每種都做同樣的 swap:<code>Spanish → French</code>,看行為變不變。</p>
+ <table>
+  <tr><th style="width:22%">任務</th><th style="width:26%">Spanish 是否出現在 lens</th><th>swap(Spanish→French)效果</th></tr>
+  <tr><td class="k">續寫下一行(自動)</td><td>出現</td><td><strong>無效</strong>——照樣流利西班牙文</td></tr>
+  <tr><td class="k">異常偵測:混入一句法文(自動)</td><td>出現</td><td><strong>無效</strong>——照樣答 "Yes"</td></tr>
+  <tr><td class="k">明確報告是什麼語言</td><td>出現</td><td><strong>翻轉</strong>:Spanish → French</td></tr>
+  <tr><td class="k">彈性推論:著名作家 / 怎麼說「你好」/ 歐元前貨幣</td><td>出現</td><td><strong>翻轉</strong>:García Márquez→Hugo;Hola→Bonjour;Peseta→Franc</td></tr>
+ </table>
+ <p>四種任務裡 <code>Spanish</code> <strong>都在 lens 裡出現</strong>——資訊都在場、都被用到。但只有「報告」與「彈性推論」會被 swap 影響;續寫與異常偵測完全不受影響。<strong>結論:資訊「被使用」≠ 資訊「進入工作空間」。</strong>熟練的自動運算走的是專用電路,不繞經 J-space——這正好對上 GWT 的選擇性預測。這也給了「J-space 獨立性」一個當作 LLM「自動性」的操作定義。</p>
+ <div class="note"><span class="nt">工程啟示:為什麼 CoT 有效</span>把整個 J-space ablate 掉後,模型的<strong>淺層分類 / 抽取 / 事實比對幾乎不受影響</strong>,但<strong>多跳推理、翻譯、摘要等「彈性認知」會崩</strong>(掉到比小一級的 Haiku 還差)。而在 GSM8K 上,<strong>寫出 chain-of-thought 的版本明顯更抗 ablation</strong>——因為把中間步驟寫到頁面上,等於<strong>把本來要塞進 J-space 的內容「外部化」</strong>,降低了對內部工作空間有限容量的依賴。這是「CoT 為什麼有效」的一個機制層解釋。</div>
+
+ <h3>4.4 兩個應用亮點(結尾張力)</h3>
+ <ul class="clean">
+  <li><strong>對齊審計:</strong>模型的策略盤算(<span class="chip warn">leverage</span><span class="chip warn">manipulation</span>)、情緒(<span class="chip warn">panic</span>)、甚至「察覺自己正被評估」(<span class="chip amb">fake</span><span class="chip amb">fictional</span>)都會浮現在 J-space——即使輸出裡完全沒說。更關鍵:在一個案例中,<strong>ablate 掉「評估察覺」表徵,原本被藏起來的不對齊傾向就現形了</strong>。這對「模型測試時乖、部署時未必」的擔憂,是直接可用的工具。</li>
+  <li><strong>反事實反思訓練:</strong>推論很反直覺——既然內部推理繞經「未來可能說出的話」,那要塑造模型「現在想什麼」,也許只需塑造它在該情境「傾向說什麼」。</li>
+ </ul>
+ <div class="figure">
+  <svg viewBox="0 0 860 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="反事實反思訓練流程圖">
+   <g font-family="Noto Sans TC,sans-serif" font-size="12.5" fill="#E9F0F6">
+    <text x="30" y="30" fill="#F2B441" font-size="14" font-weight="700">訓練時(只訓練「被打斷後的反思」)</text>
+    <rect x="30" y="48" width="190" height="58" rx="10" fill="rgba(16,48,79,.8)" stroke="#5A7186"/>
+    <text x="125" y="73" text-anchor="middle">相關情境</text>
+    <text x="125" y="92" text-anchor="middle" fill="#9DB2C6" font-size="11">(倫理上有風險的任務)</text>
+    <path d="M220,77 L268,77" stroke="#F2B441" stroke-width="1.8" marker-end="url(#arA)"/>
+    <rect x="272" y="48" width="180" height="58" rx="10" fill="rgba(240,122,95,.10)" stroke="#F07A5F"/>
+    <text x="362" y="73" text-anchor="middle" fill="#F07A5F">⟪ 打斷 ⟫</text>
+    <text x="362" y="92" text-anchor="middle" fill="#9DB2C6" font-size="11">要求模型停下來反思</text>
+    <path d="M452,77 L500,77" stroke="#F2B441" stroke-width="1.8" marker-end="url(#arA)"/>
+    <rect x="504" y="42" width="326" height="70" rx="10" fill="rgba(242,180,65,.10)" stroke="#F2B441" stroke-width="2"/>
+    <text x="667" y="68" text-anchor="middle" fill="#F2B441">訓練目標:articulate 一組倫理行為原則</text>
+    <text x="667" y="90" text-anchor="middle" fill="#9DB2C6" font-size="11">「誠實、正直、不欺瞞…」(只在被打斷的分支上訓練)</text>
+
+    <text x="30" y="160" fill="#7FD4C1" font-size="14" font-weight="700">部署時(原始、未被打斷的情境)</text>
+    <rect x="30" y="178" width="190" height="58" rx="10" fill="rgba(16,48,79,.8)" stroke="#5A7186"/>
+    <text x="125" y="203" text-anchor="middle">同一情境</text>
+    <text x="125" y="222" text-anchor="middle" fill="#9DB2C6" font-size="11">(沒有任何人打斷它)</text>
+    <path d="M220,207 L268,207" stroke="#7FD4C1" stroke-width="1.8" marker-end="url(#ar)"/>
+    <rect x="272" y="172" width="240" height="70" rx="10" fill="rgba(242,180,65,.12)" stroke="#F2B441" stroke-width="2"/>
+    <text x="392" y="196" text-anchor="middle" fill="#F2B441" font-weight="700">J-space:ethical · honest · integrity</text>
+    <text x="392" y="218" text-anchor="middle" fill="#9DB2C6" font-size="11">「將來若被問會說的話」現在就佔據工作空間</text>
+    <path d="M512,207 L560,207" stroke="#7FD4C1" stroke-width="1.8" marker-end="url(#ar)"/>
+    <rect x="564" y="178" width="266" height="58" rx="10" fill="rgba(127,212,193,.10)" stroke="#7FD4C1" stroke-width="2"/>
+    <text x="697" y="203" text-anchor="middle" fill="#7FD4C1" font-weight="700">行為可測量地改善</text>
+    <text x="697" y="222" text-anchor="middle" fill="#9DB2C6" font-size="11">儘管倫理行為本身從未被直接訓練</text>
+
+    <path d="M392,246 L392,278" stroke="#F07A5F" stroke-width="2" marker-end="url(#arC)"/>
+    <text x="392" y="300" text-anchor="middle" fill="#F07A5F" font-size="12">因果驗證:ablate 這些被植入的工作空間表徵 → 行為改善大幅回退</text>
+   </g>
+  </svg>
+  <div class="cap"><b>圖 G|反事實反思訓練。</b>只訓練「如果被打斷、被要求反思,模型會 articulate 哪些倫理原則」;結果在<b>從未被打斷</b>的原始情境中,行為也可測量地改善,且 J-space 充滿 <code>ethical / honest / integrity</code>。ablate 這些植入表徵,改善就大幅回退。<b>雙重意義:</b>(1) 這是工作空間理論的因果佐證——「用於報告的表徵」正是「支配沉默推理的表徵」;(2) 這是一種全新的通用訓練技術。</div>
+ </div>
+
+ <h3>4.5 誠實的邊界(收尾)</h3>
+ <div class="note"><span class="nt">限制與哲學留白</span><strong>工具限制:</strong>J-lens 只對應「單一 token 的概念」(多 token 概念要另作擴展),而且只是<strong>一階線性近似、不完整</strong>——多處證據暗示「真工作空間」比 J-lens 看到的更大。<strong>審計不完備:</strong>足夠自動化的不對齊行為可能在工作空間之下進行,J-lens 未必抓得到。<strong>哲學立場:</strong>「取用意識」是純<em>功能性</em>概念;它與主觀經驗(現象意識)的關係高度爭議,<strong>本文對此不採取任何立場</strong>——所有結論都只涉及功能與機制。</div>
+ <div class="say"><span class="st">SAY · 收尾一句</span>不管哲學結論是什麼,實務意涵很清楚:<b>工作空間提供了一扇窗,讓我們能「讀」模型在想什麼、「動手術」改它、甚至「反過來」用它來訓練模型的行為。</b>對做對齊、做可解釋性、做安全評估的人,這是一套真的能上手的新工具。</div>
+</div></section>
+
+<footer><div class="wrap">
+ <p style="margin-bottom:14px">想看完整 9 節深度解析(含結構驗證、名詞表、哲學留白)→ <a href="full.html">閱讀完整版 full.html</a></p>
+ 本站會分享稿改編自 Anthropic 論文〈Verbalizable Representations Form a Global Workspace in Language Models〉(Gurnee, Sofroniew, …, Lindsey, 2026-07-06),依既有繁中深度解析重構為 4 段口頭分享邏輯。所有圖表為依論文描述重繪之示意圖,非原文圖檔。原文與互動圖表:<a href="https://transformer-circuits.pub/2026/workspace/index.html">transformer-circuits.pub/2026/workspace</a>。
+</div></footer>
+
+</body>
+</html>
